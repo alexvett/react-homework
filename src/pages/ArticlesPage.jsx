@@ -1,52 +1,69 @@
-import React, { useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { sortPosts } from '../redux/postsSlice';
-import PostListItem from '../components/PostListItem.jsx';
-import SortButtons from '../components/SortButtons.jsx';
-import styles from '../App.module.scss';
-import pageStyles from './Pages.module.scss';
+import React, { useEffect, useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { fetchPosts } from '../redux/postsSlice';
+import PostCard from '../components/PostCard.jsx';
+import postStyles from './Pages.module.scss';
+import NewPostForm from '../components/NewPostForm.jsx';
 
 const ArticlesPage = ({ formatDate }) => {
     const dispatch = useDispatch();
     
     const posts = useSelector((state) => state.posts.items);
-    const status = useSelector((state) => state.posts.status);
-    const error = useSelector((state) => state.posts.error);
+    const postStatus = useSelector((state) => state.posts.status);
+    const postError = useSelector((state) => state.posts.error);
+    const [isFormVisible, setIsFormVisible] = useState(false);
+
+    useEffect(() => {
+        if (postStatus === 'idle') {
+            dispatch(fetchPosts());
+        }
+    }, [postStatus, dispatch]);
     
-    const [sortOrder, setSortOrder] = useState('newest');
+    const sortedPosts = [...posts].sort((a, b) => b.date - a.date);
 
-    const handleSortPosts = (criteria) => {
-        dispatch(sortPosts(criteria));
-        setSortOrder(criteria);
-    };
+    let content;
 
-    if (status === 'loading') {
-        return <div className={pageStyles.pageContainer}><h1>Загрузка постов...</h1></div>;
-    }
-
-    if (status === 'failed') {
-        return <div className={pageStyles.pageContainer}><h1>Ошибка загрузки: {error}</h1></div>;
+    if (postStatus === 'loading') {
+        content = <h2 className={postStyles.loading}>Загрузка постов...</h2>;
+    } else if (postStatus === 'succeeded') {
+        content = (
+            <div className={postStyles.articlesGrid}>
+                {sortedPosts.map((post) => (
+                    <PostCard key={post.id} postId={post.id} formatDate={formatDate} />
+                ))}
+            </div>
+        );
+    } else if (postStatus === 'failed') {
+        content = (
+            <div className={postStyles.errorContainer}>
+                <h2 className={postStyles.errorTitle}>Ошибка загрузки</h2>
+                <p className={postStyles.errorMessage}>Не удалось получить посты: {postError?.message || 'Неизвестная ошибка'}.</p>
+                <p>Попробуйте перезагрузить страницу или подождите, пока mock API "починит" себя (шанс ошибки 5%).</p>
+                <button 
+                    onClick={() => dispatch(fetchPosts())}
+                    className={postStyles.homeButton}
+                >
+                    Повторить попытку
+                </button>
+            </div>
+        );
     }
 
     return (
-        <div className={pageStyles.pageContainer}>
-            <h1 className={pageStyles.title}>Список статей ({posts.length})</h1>
+        <div className={postStyles.pageContainer}>
+            <h1 className={postStyles.title}>Все статьи блога</h1>
             
-            <SortButtons 
-                onSort={handleSortPosts} 
-                currentSort={sortOrder}
-                label="Сортировать список:"
-            />
-            
-            <div className={styles.postsContainer}>
-                {posts.map((post) => (
-                    <PostListItem
-                        key={post.id}
-                        postData={post}
-                        formatDate={formatDate}
-                    />
-                ))}
-            </div>
+            <button 
+                onClick={() => setIsFormVisible(prev => !prev)}
+                className={postStyles.homeButton}
+                style={{ marginBottom: '20px' }}
+            >
+                {isFormVisible ? 'Скрыть форму' : 'Написать новый пост'}
+            </button>
+
+            {isFormVisible && <NewPostForm />}
+
+            {content}
         </div>
     );
 };

@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import PostCard from '../components/PostCard.jsx';
 import pageStyles from './Pages.module.scss';
 
 const ArticlePage = ({ formatDate }) => {
+    
     const { articleId } = useParams();
     const navigate = useNavigate();
 
@@ -16,6 +17,13 @@ const ArticlePage = ({ formatDate }) => {
         state.posts.items.find(post => post.id === postId)
     );
     
+    useEffect(() => {
+        if (postData) {
+            const visitTime = new Date().toLocaleString('ru-RU');
+            console.info(`[${visitTime}] Пользователь посетил страницу статьи: ID ${postId}, Название: "${postData.title}"`);
+        }
+    }, [postId, postData]);
+
     if (status === 'loading') {
         return <div className={pageStyles.pageContainer}><h1>Загрузка...</h1></div>;
     }
