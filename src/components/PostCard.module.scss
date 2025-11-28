@@ -1,0 +1,128 @@
+.postCard {
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s;
+}
+
+.postCard:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 10px rgba(0, 0, 0, 0.1);
+}
+
+.title {
+    font-size: 1.5rem;
+    color: #333;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.titleLink {
+    text-decoration: none;
+    color: inherit;
+}
+
+.content {
+    font-size: 1rem;
+    color: #666;
+    line-height: 1.5;
+    margin-bottom: 15px;
+}
+
+.meta {
+    display: flex;
+    align-items: center;
+    font-size: 0.85rem;
+    color: #999;
+    border-top: 1px solid #f0f0f0;
+    padding-top: 10px;
+    margin-top: 10px;
+}
+
+.author {
+    font-weight: 600;
+    color: #555;
+    margin-right: 15px;
+}
+
+.date {
+    color: #777;
+}
+
+.commentsBlock {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+}
+
+.commentsBlock h3 {
+    font-size: 1.2rem;
+    color: #333;
+    margin-bottom: 15px;
+}
+
+.commentsList {
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+.comment {
+    background-color: #f9f9f9;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    border-left: 3px solid #007bff;
+}
+
+.commentText {
+    margin: 0 0 5px 0;
+    color: #444;
+}
+
+.commentMeta {
+    display: block;
+    font-size: 0.75rem;
+    color: #888;
+    text-align: right;
+}
+
+.commentForm {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #f0f8ff;
+    border-radius: 8px;
+}
+
+.commentForm h3 {
+    margin-top: 0;
+    font-size: 1.1rem;
+    color: #007bff;
+}
+
+.formGroup {
+    margin-bottom: 15px;
+}
+
+.formGroup label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.commentForm input[type="text"],
+.commentForm textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.commentForm textarea {
+    resize: vertical;
+}
