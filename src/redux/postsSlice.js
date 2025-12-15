@@ -21,7 +21,8 @@ export const addNewPost = createAsyncThunk(
             const response = await addPost(postData);
             return response;
         } catch (error) {
-            return rejectWithValue(error.message || "Ошибка при добавлении поста");
+            const errorMessage = error?.message || error?.toString() || "Ошибка при добавлении поста";
+            return rejectWithValue(errorMessage);
         }
     }
 );
@@ -46,10 +47,32 @@ const postsSlice = createSlice({
     initialState: {
         items: [],
         status: 'idle',
+        addPostStatus: 'idle',
         error: null,
         comments: comments, 
     },
     reducers: {
+        updateComment: (state, action) => {
+            const { postId, commentId, updatedFields } = action.payload;
+            const comment = state.comments.find(c => c.postId === postId && c.id === commentId);
+            if (comment) {
+                Object.assign(comment, updatedFields);
+            }
+        },
+        togglePostLike: (state, action) => {
+            const post = state.items.find(p => p.id === action.payload.postId);
+            if (post) {
+                if (action.payload.isLiked) {
+                    post.currentLikes = (post.currentLikes || 0) + 1;
+                } else {
+                    post.currentLikes = Math.max(0, (post.currentLikes || 0) - 1);
+                }
+            }
+        },
+        resetAddPostStatus: (state) => {
+            state.addPostStatus = 'idle';
+            state.error = null;
+        },
     },
     extraReducers: (builder) => {
         builder
@@ -59,18 +82,24 @@ const postsSlice = createSlice({
             })
             .addCase(fetchPosts.fulfilled, (state, action) => {
                 state.status = 'succeeded';
-                state.items = action.payload;
+                state.items = [...action.payload];
             })
             .addCase(fetchPosts.rejected, (state, action) => {
                 state.status = 'failed';
                 console.error("Redux Posts Fetch Rejected:", action.payload);
                 state.error = action.payload; 
             })
+            .addCase(addNewPost.pending, (state) => {
+                state.addPostStatus = 'loading';
+                state.error = null;
+            })
             .addCase(addNewPost.fulfilled, (state, action) => {
-                state.items.unshift(action.payload);
+                state.addPostStatus = 'succeeded';
+                state.items = [action.payload, ...state.items];
+                state.error = null;
             })
             .addCase(addNewPost.rejected, (state, action) => {
-                console.error("Redux Add New Post Rejected:", action.payload);
+                state.addPostStatus = 'failed';
                 state.error = action.payload;
             })
             .addCase(addNewComment.fulfilled, (state, action) => {
@@ -79,5 +108,7 @@ const postsSlice = createSlice({
             });
     },
 });
+
+export const { updateComment, togglePostLike, resetAddPostStatus } = postsSlice.actions;
 
 export default postsSlice.reducer;

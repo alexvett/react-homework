@@ -1,7 +1,7 @@
 import React, { useReducer, useCallback, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { Link, useLocation } from 'react-router-dom';
-import { addNewComment } from '../redux/postsSlice'; 
+import { addNewComment, togglePostLike } from '../redux/postsSlice'; 
 import styles from './PostCard.module.scss';
 import postStyles from '../pages/Pages.module.scss';
 
@@ -14,7 +14,6 @@ const formReducer = (state, action) => {
             };
         case 'RESET_FORM':
             return {
-                commenterName: '',
                 commentText: '',
             };
         default:
@@ -23,7 +22,6 @@ const formReducer = (state, action) => {
 };
 
 const initialFormState = {
-    commenterName: '',
     commentText: '',
 };
 
@@ -33,6 +31,7 @@ const PostCard = ({ postId, formatDate }) => {
 
     const [formState, dispatchForm] = useReducer(formReducer, initialFormState);
     const [isCommentVisible, setIsCommentVisible] = useState(false);
+    const [isLiked, setIsLiked] = useState(false);
     
     const post = useSelector(state => 
         state.posts.items.find(p => p.id === postId)
@@ -41,6 +40,7 @@ const PostCard = ({ postId, formatDate }) => {
     const postComments = useSelector(state => 
         state.posts.comments.filter(c => c.postId === postId)
     );
+    const userName = useSelector(state => state.auth.user?.userName);
     
     const isDetailPage = location.pathname.startsWith(`/articles/${postId}`);
 
@@ -55,14 +55,13 @@ const PostCard = ({ postId, formatDate }) => {
     const handleSubmit = useCallback((e) => {
         e.preventDefault();
 
-        if (!formState.commenterName.trim() || !formState.commentText.trim()) {
-            console.warn("Поля имени и комментария не должны быть пустыми.");
+        if (!formState.commentText.trim()) {
             return;
         }
 
         const newComment = {
             postId: postId,
-            commenterName: formState.commenterName.trim(),
+            commenterName: userName || 'Аноним',
             commentText: formState.commentText.trim(),
             date: Date.now(),
         };
@@ -72,7 +71,13 @@ const PostCard = ({ postId, formatDate }) => {
         dispatchForm({ type: 'RESET_FORM' });
         setIsCommentVisible(false);
 
-    }, [formState.commenterName, formState.commentText, postId, dispatch]);
+    }, [formState.commentText, postId, dispatch, userName]);
+
+    const handleLikePost = () => {
+        const newIsLiked = !isLiked;
+        setIsLiked(newIsLiked);
+        dispatch(togglePostLike({ postId, isLiked: newIsLiked }));
+    };
 
     if (!post) {
         return <div className={styles.postCard}>Пост не найден.</div>;
@@ -96,6 +101,16 @@ const PostCard = ({ postId, formatDate }) => {
             <div className={styles.meta}>
                 <span className={styles.author}>{post.author}</span>
                 <span className={styles.date}>{formatDate(post.date)}</span>
+            </div>
+
+            <div className={styles.cardFooter}>
+                <span className={styles.likesCount}>Лайки: {post.currentLikes ?? 0}</span>
+                <button 
+                    onClick={handleLikePost}
+                    className={`${styles.likeButton} ${isLiked ? styles.liked : ''}`}
+                >
+                    {isLiked ? '❤️' : '🤍'}
+                </button>
             </div>
 
             {isDetailPage && (
@@ -133,17 +148,6 @@ const PostCard = ({ postId, formatDate }) => {
             {isDetailPage && isCommentVisible && (
                 <form onSubmit={handleSubmit} className={styles.commentForm}>
                     <h3>Добавить комментарий</h3>
-                    <div className={styles.formGroup}>
-                        <label htmlFor="commenterName">Имя:</label>
-                        <input 
-                            id="commenterName"
-                            name="commenterName"
-                            type="text"
-                            value={formState.commenterName}
-                            onChange={handleInputChange}
-                            required
-                        />
-                    </div>
                     <div className={styles.formGroup}>
                         <label htmlFor="commentText">Текст комментария:</label>
                         <textarea

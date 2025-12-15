@@ -126,3 +126,45 @@
 .commentForm textarea {
     resize: vertical;
 }
+
+.cardFooter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.likesCount {
+    font-size: 0.9rem;
+    color: #555;
+    font-weight: 500;
+}
+
+.likeButton {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 4px;
+    background-color: #007bff;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    font-size: 1.2rem;
+    min-width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.likeButton:hover {
+    background-color: #0056b3;
+}
+
+.liked {
+    background-color: #808080 !important;
+}
+
+.liked:hover {
+    background-color: #6c6c6c !important;
+}

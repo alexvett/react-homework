@@ -16,11 +16,11 @@ const maybeReject = (input) => {
 };
 
 const posts = [
-    { id: 1, title: 'Первый пост', content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.Integer euismod, justo ac pretium luctus, erat erat pulvinar eros... Some more text so that you need to scroll to see it', date: Date.now() - 86400000 * 2, author: 'Автор 1' },
-    { id: 2, title: 'Второй пост', content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.Integer euismod, justo ac pretium luctus, erat erat pulvinar eros... Some more text so that you need to scroll to see it', date: Date.now() - 86400000, author: 'Автор 2' },
-    { id: 3, title: 'Третий пост', content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.Integer euismod, justo ac pretium luctus, erat erat pulvinar eros... Some more text so that you need to scroll to see it', date: Date.now(), author: 'Автор 3' },
-    { id: 4, title: 'Четвертый пост', content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.Integer euismod, justo ac pretium luctus, erat erat pulvinar eros... Some more text so that you need to scroll to see it', date: Date.now() + 86400000 * 3, author: 'Автор 4' },
-    { id: 5, title: 'Пятый пост', content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.Integer euismod, justo ac pretium luctus, erat erat pulvinar eros... Some more text so that you need to scroll to see it', date: Date.now() - 86400000 * 5, author: 'Автор 5' },
+    { id: 1, title: 'Первый пост', content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.Integer euismod, justo ac pretium luctus, erat erat pulvinar eros... Some more text so that you need to scroll to see it', date: Date.now() - 86400000 * 2, author: 'Автор 1', currentLikes: 7 },
+    { id: 2, title: 'Второй пост', content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.Integer euismod, justo ac pretium luctus, erat erat pulvinar eros... Some more text so that you need to scroll to see it', date: Date.now() - 86400000, author: 'Автор 2', currentLikes: 2 },
+    { id: 3, title: 'Третий пост', content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.Integer euismod, justo ac pretium luctus, erat erat pulvinar eros... Some more text so that you need to scroll to see it', date: Date.now(), author: 'Автор 3', currentLikes: 999 },
+    { id: 4, title: 'Четвертый пост', content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.Integer euismod, justo ac pretium luctus, erat erat pulvinar eros... Some more text so that you need to scroll to see it', date: Date.now() + 86400000 * 3, author: 'Автор 4', currentLikes: 0 },
+    { id: 5, title: 'Пятый пост', content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.Integer euismod, justo ac pretium luctus, erat erat pulvinar eros... Some more text so that you need to scroll to see it', date: Date.now() - 86400000 * 5, author: 'Автор 5', currentLikes: 11 },
 ];
 
 export const getPosts = async () => {
@@ -33,11 +33,14 @@ export const addPost = async (newPostData) => {
     await delay(300);
     await maybeReject(newPostData); 
 
+    const maxId = posts.length > 0 ? Math.max(...posts.map(p => p.id)) : 0;
     const newPost = {
         ...newPostData,
-        id: posts.length + 1,
+        id: maxId + 1,
         date: Date.now(),
+        currentLikes: newPostData.currentLikes || 0,
     };
-    posts.unshift(newPost);
-    return newPost;
+    
+    posts.push(newPost);
+    return { ...newPost };
 };

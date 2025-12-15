@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { addNewPost } from '../redux/postsSlice';
+import { addNewPost, resetAddPostStatus } from '../redux/postsSlice';
 import styles from './NewPostForm.module.scss';
 import pageStyles from '../pages/Pages.module.scss';
 
@@ -8,39 +8,48 @@ const NewPostForm = () => {
     const dispatch = useDispatch();
     
     const [title, setTitle] = useState('');
-    const [author, setAuthor] = useState('');
     const [content, setContent] = useState('');
     
-    const status = useSelector(state => state.posts.status);
+    const addPostStatus = useSelector(state => state.posts.addPostStatus);
     const error = useSelector(state => state.posts.error);
+    const userName = useSelector(state => state.auth.user?.userName);
 
-    const isPending = status === 'loading';
+    const isPending = addPostStatus === 'loading';
     
-    const handleSubmit = (e) => {
+    useEffect(() => {
+        if (addPostStatus === 'succeeded') {
+            const timer = setTimeout(() => {
+                dispatch(resetAddPostStatus());
+            }, 1000);
+            return () => clearTimeout(timer);
+        }
+    }, [addPostStatus, dispatch]);
+    
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!title.trim() || !author.trim() || !content.trim()) {
-            console.warn("Все поля должны быть заполнены.");
+        if (!title.trim() || !content.trim()) {
+            return;
+        }
+
+        if (isPending) {
             return;
         }
 
         const newPostData = {
             title: title.trim(),
-            author: author.trim(),
+            author: userName || 'Аноним',
             content: content.trim(),
         };
 
-        if (!isPending) {
-            dispatch(addNewPost(newPostData))
-                .unwrap()
-                .then(() => {
-                    setTitle('');
-                    setAuthor('');
-                    setContent('');
-                })
-                .catch((err) => {
-                    console.error("Ошибка при добавлении поста:", err);
-                });
+        try {
+            const result = await dispatch(addNewPost(newPostData)).unwrap();
+            if (result) {
+                setTitle('');
+                setContent('');
+            }
+        } catch (err) {
+            console.error("Ошибка при добавлении поста:", err);
         }
     };
 
@@ -48,7 +57,6 @@ const NewPostForm = () => {
         <form onSubmit={handleSubmit} className={styles.formContainer}>
             <h2 className={styles.formTitle}>Создать новый пост</h2>
             
-            {/* Поле: Заголовок */}
             <div className={styles.formGroup}>
                 <label htmlFor="postTitle">Заголовок:</label>
                 <input
@@ -61,20 +69,6 @@ const NewPostForm = () => {
                 />
             </div>
 
-            {/* Поле: Автор */}
-            <div className={styles.formGroup}>
-                <label htmlFor="postAuthor">Имя автора:</label>
-                <input
-                    id="postAuthor"
-                    type="text"
-                    value={author}
-                    onChange={(e) => setAuthor(e.target.value)}
-                    required
-                    disabled={isPending}
-                />
-            </div>
-
-            {/* Поле: Контент */}
             <div className={styles.formGroup}>
                 <label htmlFor="postContent">Содержимое поста:</label>
                 <textarea
@@ -87,7 +81,6 @@ const NewPostForm = () => {
                 />
             </div>
 
-            {/* Кнопка отправки и индикация */}
             <button 
                 type="submit" 
                 className={pageStyles.homeButton} 
@@ -97,9 +90,9 @@ const NewPostForm = () => {
                 {isPending ? 'Публикация...' : 'Опубликовать пост'}
             </button>
             
-            {error && error.message && (
+            {error && (
                 <p className={styles.submissionError}>
-                    Ошибка: {error.message}. Попробуйте еще раз.
+                    Ошибка: {typeof error === 'string' ? error : error?.message || 'Неизвестная ошибка'}. Попробуйте еще раз.
                 </p>
             )}
         </form>
