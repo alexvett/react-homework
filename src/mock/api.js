@@ -1,3 +1,6 @@
+import { generateNextId } from '../helpers/idHelpers';
+import { getCurrentTimestamp } from '../helpers/dateHelpers';
+
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 const maybeReject = (input) => {
@@ -33,11 +36,10 @@ export const addPost = async (newPostData) => {
     await delay(300);
     await maybeReject(newPostData); 
 
-    const maxId = posts.length > 0 ? Math.max(...posts.map(p => p.id)) : 0;
     const newPost = {
         ...newPostData,
-        id: maxId + 1,
-        date: Date.now(),
+        id: generateNextId(posts, 'id'),
+        date: getCurrentTimestamp(),
         currentLikes: newPostData.currentLikes || 0,
     };
     

@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { getPosts, addPost } from '../mock/api'; 
-import { comments } from '../mock/comments'; 
+import { comments } from '../mock/comments';
+import { generateUniqueId } from '../helpers/idHelpers'; 
 
 export const fetchPosts = createAsyncThunk(
     'posts/fetchPosts', 
@@ -29,7 +30,8 @@ export const addNewPost = createAsyncThunk(
 
 const mockAddComment = async (commentData) => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    const newId = comments.length + 1000;
+    const existingIds = comments.map(c => c.id);
+    const newId = generateUniqueId(existingIds);
     const newComment = { ...commentData, id: newId };
     return newComment;
 };

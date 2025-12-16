@@ -5,6 +5,7 @@ import PostCard from '../components/PostCard.jsx';
 import postStyles from './Pages.module.scss';
 import NewPostForm from '../components/NewPostForm.jsx';
 import SortButtons from '../components/SortButtons.jsx';
+import { sortArray } from '../helpers/sortHelpers';
 
 const ArticlesPage = ({ formatDate }) => {
     const dispatch = useDispatch();
@@ -25,19 +26,7 @@ const ArticlesPage = ({ formatDate }) => {
         setSortOrder(criteria);
     };
 
-    const getSortedPosts = () => {
-        const postsCopy = [...posts];
-        if (sortOrder === 'newest') {
-            return postsCopy.sort((a, b) => b.date - a.date);
-        } else if (sortOrder === 'oldest') {
-            return postsCopy.sort((a, b) => a.date - b.date);
-        } else if (sortOrder === 'likes') {
-            return postsCopy.sort((a, b) => (b.currentLikes || 0) - (a.currentLikes || 0));
-        }
-        return postsCopy;
-    };
-    
-    const sortedPosts = getSortedPosts();
+    const sortedPosts = sortArray(posts, sortOrder, { dateField: 'date', likesField: 'currentLikes' });
 
     let content;
 

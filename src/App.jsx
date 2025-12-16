@@ -4,6 +4,7 @@ import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react
 import { store } from './redux/store';
 import { fetchPosts } from './redux/postsSlice';
 import { logoutUser, checkAuth } from './redux/authSlice';
+import { formatDate as formatDateHelper } from './helpers/dateHelpers';
 
 import styles from './App.module.scss';
 
@@ -15,14 +16,7 @@ import AuthPage from './pages/AuthPage.jsx';
 
 const DateFormatterWrapper = () => {
     const formatDate = (timestamp) => {
-        if (!timestamp) return 'N/A';
-        return new Date(timestamp).toLocaleDateString('ru-RU', {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
+        return formatDateHelper(timestamp, 'ru-RU');
     };
 
     return (

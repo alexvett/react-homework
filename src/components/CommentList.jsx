@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import Comment from './Comment.jsx';
 import SortButtons from './SortButtons.jsx';
-import styles from './CommentList.module.scss'; 
+import styles from './CommentList.module.scss';
+import { sortArray } from '../helpers/sortHelpers'; 
 
 const CommentList = ({ postId, comments, formatDate }) => {
     const [sortedComments, setSortedComments] = useState(comments);
@@ -11,20 +12,8 @@ const CommentList = ({ postId, comments, formatDate }) => {
         handleSortComments(sortOrder, comments);
     }, [comments]);
 
-    const sortArray = (arr, criteria) => {
-        let newSorted = [...arr];
-        if (criteria === 'newest') {
-            newSorted.sort((a, b) => b.createdAt - a.createdAt);
-        } else if (criteria === 'oldest') {
-            newSorted.sort((a, b) => a.createdAt - b.createdAt); 
-        } else if (criteria === 'likes') {
-            newSorted.sort((a, b) => b.likes - a.likes);
-        }
-        return newSorted;
-    }
-
     const handleSortComments = (criteria, currentComments = sortedComments) => {
-        const newSortedComments = sortArray(currentComments, criteria);
+        const newSortedComments = sortArray(currentComments, criteria, { dateField: 'createdAt', likesField: 'likes' });
         
         setSortOrder(criteria);
         setSortedComments(newSortedComments);
