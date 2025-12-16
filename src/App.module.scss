@@ -1,0 +1,81 @@
+.app {
+    min-height: 100vh;
+    background-color: #f7f7f7;
+}
+
+.navbar {
+    border-bottom: 1px solid #ddd;
+    padding: 15px 20px;
+    margin: 0;
+    
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: #f7f7f7;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.content {
+    padding: 20px;
+}
+
+.navLeft {
+    display: flex;
+    align-items: center;
+}
+
+.navRight {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.navLink {
+    text-decoration: none;
+    color: #007bff;
+    font-size: 1.2rem;
+    font-weight: 500;
+    
+    margin-right: 20px; 
+    
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.userName {
+    color: #333;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.logoutButton {
+    padding: 8px 16px;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background-color 0.2s;
+
+    &:hover {
+        background-color: #c82333;
+    }
+}
+
+.postsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 800px;
+    width: 100%;
+    margin-top: 20px;
+}
